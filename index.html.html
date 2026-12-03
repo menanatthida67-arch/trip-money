@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9f5ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Trip Money">
+<title>Trip Money</title>
+<style>
+:root{--green:#347a53;--mint:#e9f5ec;--dark:#20352a;--muted:#718078;--white:#fff;--line:#e6eee8}
+*{box-sizing:border-box}body{margin:0;background:#f5f8f5;color:var(--dark);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:520px;margin:auto;padding:env(safe-area-inset-top) 17px calc(28px + env(safe-area-inset-bottom))}
+header{padding:24px 4px 17px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:25px;font-weight:800;letter-spacing:-.5px;color:var(--green)}.tag{font-size:12px;color:var(--muted);margin-top:4px}
+.pill{background:#dceee1;color:var(--green);padding:7px 11px;border-radius:20px;font-size:12px;font-weight:700}
+.card{background:white;border-radius:22px;padding:20px;box-shadow:0 5px 22px #24452d0b;margin-bottom:14px}
+.hero{background:linear-gradient(135deg,#3d855b,#286344);color:white;padding:22px}
+.hero small{opacity:.85}.balance{font-size:36px;font-weight:800;margin:7px 0 17px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#ffffff20;border-radius:14px;padding:12px}.stat b{display:block;font-size:17px;margin-top:5px}
+.progress{height:8px;background:#ffffff40;border-radius:20px;overflow:hidden;margin-top:15px}.bar{height:100%;background:#d4f0d9;width:0%;border-radius:20px}
+h2{font-size:17px;margin:0 0 14px}.field{margin-bottom:12px}label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:16px;background:#fbfdfb;color:var(--dark);outline:none}
+button{border:0;border-radius:13px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:white;width:100%}.secondary{background:var(--mint);color:var(--green)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.list{display:flex;flex-direction:column;gap:10px}.item{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.emoji{width:42px;height:42px;border-radius:13px;background:var(--mint);display:grid;place-items:center;font-size:21px}
+.info{flex:1;min-width:0}.info b{display:block;font-size:14px}.info small{color:var(--muted);font-size:12px}
+.amount{font-weight:800;font-size:14px;white-space:nowrap}.delete{background:#fff0ef;color:#b94c45;padding:8px 10px;margin-left:5px}
+.empty{text-align:center;color:var(--muted);padding:22px 5px;font-size:14px}
+.footer{text-align:center;color:#96a39a;font-size:11px;padding:12px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">✈ Trip Money</div><div class="tag">เที่ยวอย่างสบายใจ ใช้จ่ายอย่างคุ้มค่า</div></div><span class="pill">MY TRIP</span></header>
+<section class="card hero">
+<small>เงินคงเหลือ</small><div class="balance" id="remaining">฿0</div>
+<div class="stats"><div class="stat"><small>งบประมาณ</small><b id="budgetText">฿0</b></div><div class="stat"><small>ใช้จ่ายไปแล้ว</small><b id="spentText">฿0</b></div></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+</section>
+<section class="card">
+<h2>⚙️ ตั้งค่างบทริป</h2>
+<div class="field"><label for="budget">งบประมาณทั้งหมด (บาท)</label><input id="budget" type="number" min="0" inputmode="decimal" placeholder="เช่น 5000"></div>
+<button class="primary" id="saveBudget">บันทึกงบประมาณ</button>
+</section>
+<section class="card">
+<h2>＋ เพิ่มรายจ่าย</h2>
+<div class="field"><label for="desc">รายการ</label><input id="desc" maxlength="60" placeholder="เช่น กินข้าวกลางวัน"></div>
+<div class="row"><div class="field"><label for="amount">จำนวนเงิน (บาท)</label><input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+<div class="field"><label for="category">หมวดหมู่</label><select id="category"><option value="อาหาร">🍜 อาหาร</option><option value="เดินทาง">🚗 เดินทาง</option><option value="ที่พัก">🏨 ที่พัก</option><option value="ช้อปปิ้ง">🛍️ ช้อปปิ้ง</option><option value="อื่น ๆ">📌 อื่น ๆ</option></select></div></div>
+<button class="primary" id="add">＋ เพิ่มรายจ่าย</button>
+</section>
+<section class="card">
+<h2>🧾 รายการค่าใช้จ่าย</h2><div id="items" class="list"><div class="empty">ยังไม่มีรายการ ลองเพิ่มรายจ่ายแรกของคุณ</div></div>
+</section>
+<div class="footer">Trip Money · ข้อมูลบันทึกไว้ในอุปกรณ์นี้</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let data={budget:0,items:[]};
+try{const saved=JSON.parse(localStorage.getItem('tripMoneyData')||'null');if(saved&&Array.isArray(saved.items))data=saved;}catch(e){}
+const icons={'อาหาร':'🍜','เดินทาง':'🚗','ที่พัก':'🏨','ช้อปปิ้ง':'🛍️','อื่น ๆ':'📌'};
+const money=n=>'฿'+Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+function save(){localStorage.setItem('tripMoneyData',JSON.stringify(data));render();}
+function render(){
+ const spent=data.items.reduce((s,x)=>s+Number(x.amount),0),remain=data.budget-spent;
+ $('remaining').textContent=money(remain);$('budgetText').textContent=money(data.budget);$('spentText').textContent=money(spent);
+ $('bar').style.width=(data.budget>0?Math.min(100,spent/data.budget*100):0)+'%';$('budget').value=data.budget||'';
+ const box=$('items');box.innerHTML='';
+ if(!data.items.length){box.innerHTML='<div class="empty">ยังไม่มีรายการ ลองเพิ่มรายจ่ายแรกของคุณ</div>';return;}
+ [...data.items].reverse().forEach(x=>{
+  const el=document.createElement('div');el.className='item';
+  const emoji=document.createElement('div');emoji.className='emoji';emoji.textContent=icons[x.category]||'📌';
+  const info=document.createElement('div');info.className='info';
+  const name=document.createElement('b');name.textContent=x.desc;
+  const meta=document.createElement('small');meta.textContent=x.category+' · '+x.date;
+  info.append(name,meta);
+  const amount=document.createElement('div');amount.className='amount';amount.textContent=money(x.amount);
+  const del=document.createElement('button');del.className='delete';del.textContent='ลบ';del.setAttribute('aria-label','ลบ '+x.desc);
+  del.onclick=()=>{if(confirm('ต้องการลบรายการนี้หรือไม่?')){data.items=data.items.filter(y=>y.id!==x.id);save();}};
+  el.append(emoji,info,amount,del);box.append(el);
+ });
+}
+$('saveBudget').onclick=()=>{const n=Number($('budget').value);if(!Number.isFinite(n)||n<0){alert('กรุณากรอกงบประมาณให้ถูกต้อง');return;}data.budget=n;save();alert('บันทึกงบประมาณแล้ว');};
+$('add').onclick=()=>{const desc=$('desc').value.trim(),amount=Number($('amount').value),category=$('category').value;
+ if(!desc){alert('กรุณากรอกชื่อรายการ');return;}if(!Number.isFinite(amount)||amount<=0){alert('กรุณากรอกจำนวนเงินมากกว่า 0');return;}
+ data.items.push({id:Date.now().toString(),desc,amount,category,date:new Date().toLocaleDateString('th-TH')});$('desc').value='';$('amount').value='';save();};
+render();
+</script>
+</body>
+</html>
