@@ -59,7 +59,7 @@ label{font-size:13px;color:#607b95;display:block;margin:12px 0 6px}
 .bar{height:11px;border-radius:20px;background:#edf4fa;overflow:hidden}
 .bar div{height:100%;background:linear-gradient(90deg,#83c5f4,#398bd1);border-radius:20px}
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:center;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid #e3edf6;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
-.nav button{width:20%;border:0;background:transparent;color:#8296a9;font-size:11px;padding:7px 1px;border-radius:13px}
+.nav button{width:14.2857%;border:0;background:transparent;color:#8296a9;font-size:11px;padding:7px 1px;border-radius:13px}
 .nav button.active{background:#e8f4ff;color:#287fc4;font-weight:750}
 .nav span{display:block;font-size:21px;margin-bottom:3px}
 select{appearance:auto}
@@ -164,7 +164,51 @@ select{appearance:auto}
     <div class="note" id="dailyResult" style="margin-top:13px">คำนวณเงินที่ใช้ได้ต่อวัน</div>
   </div>
 </section>
+<section id="checklist" class="page">
+  <h2>🎒 เตรียมของก่อนเดินทาง</h2>
+  <div class="form-card">
+    <h3>รายการสิ่งของที่ต้องเตรียม</h3>
+    <label>เพิ่มรายการใหม่</label>
+    <input id="packInput" placeholder="เช่น เสื้อผ้า, ยาประจำตัว">
+    <button class="btn full" onclick="addPackItem()">+ เพิ่มรายการ</button>
+  </div>
+  <div class="card">
+    <div class="row">
+      <h3>รายการของฉัน</h3>
+      <span id="packCount">0 รายการ</span>
+    </div>
+    <div id="packList" class="list">
+      <div class="empty">ยังไม่มีรายการ</div>
+    </div>
+  </div>
+</section>
 
+<section id="currency" class="page">
+  <h2>💱 เครื่องมือแลกเปลี่ยนเงิน</h2>
+  <div class="form-card">
+    <h3>คำนวณสกุลเงิน</h3>
+    <label>จำนวนเงิน (บาท)</label>
+    <input id="bahtInput" type="number" placeholder="เช่น 1000">
+    <label>อัตราแลกเปลี่ยน (1 บาท เท่ากับ)</label>
+    <input id="rateInput" type="number" step="0.0001" placeholder="กรอกอัตราแลกเปลี่ยน">
+    <label>สกุลเงินปลายทาง</label>
+    <select id="currencyName">
+      <option value="USD">ดอลลาร์สหรัฐ (USD)</option>
+      <option value="JPY">เยนญี่ปุ่น (JPY)</option>
+      <option value="KRW">วอนเกาหลี (KRW)</option>
+      <option value="EUR">ยูโร (EUR)</option>
+      <option value="CNY">หยวนจีน (CNY)</option>
+    </select>
+    <button class="btn full" onclick="convertMoney()">คำนวณเงิน</button>
+    <div class="note" id="currencyResult">
+      ผลลัพธ์จะแสดงที่นี่
+    </div>
+  </div>
+  <div class="card">
+    <h3>💡 เคล็ดลับการแลกเงิน</h3>
+    <p class="muted">ตรวจสอบอัตราแลกเปลี่ยนจากธนาคารหรือผู้ให้บริการก่อนเดินทาง อัตราที่กรอกเป็นอัตราสำหรับคำนวณเท่านั้น</p>
+  </div>
+</section>
 <section id="settings" class="page">
   <h2>⚙️ ตั้งค่า</h2>
   <div class="card">
@@ -187,6 +231,12 @@ select{appearance:auto}
 <button data-page="trips" onclick="go('trips')"><span>✈</span>ทริป</button>
 <button data-page="analytics" onclick="go('analytics')"><span>▥</span>วิเคราะห์</button>
 <button data-page="tools" onclick="go('tools')"><span>◎</span>เครื่องมือ</button>
+<button data-page="checklist" onclick="go('checklist')">
+  <span>🎒</span>เตรียมของ
+</button>
+<button data-page="currency" onclick="go('currency')">
+  <span>💱</span>แลกเงิน
+</button>
 </nav>
 
 <script>
@@ -290,6 +340,98 @@ function exportData(){
  let url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='trip-money-backup.json';a.click();URL.revokeObjectURL(url);
 }
+// ===== ระบบรายการเตรียมของ =====
+let packItems = JSON.parse(localStorage.getItem('tm_pack') || '[]');
+
+function savePack() {
+  localStorage.setItem('tm_pack', JSON.stringify(packItems));
+}
+
+function showPack() {
+  const list = document.getElementById('packList');
+  const count = document.getElementById('packCount');
+  if (!list || !count) return;
+
+  list.replaceChildren();
+  count.textContent = packItems.length + ' รายการ';
+
+  if (packItems.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = 'ยังไม่มีรายการ';
+    list.appendChild(empty);
+    return;
+  }
+
+  packItems.forEach((item, index) => {
+    const row = document.createElement('div');
+    row.className = 'item';
+
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = item.done;
+    check.addEventListener('change', () => {
+      packItems[index].done = check.checked;
+      savePack();
+    });
+
+    const name = document.createElement('span');
+    name.textContent = item.name;
+    name.style.flex = '1';
+    if (item.done) name.style.textDecoration = 'line-through';
+
+    const remove = document.createElement('button');
+    remove.className = 'btn danger small';
+    remove.textContent = 'ลบ';
+    remove.addEventListener('click', () => {
+      packItems.splice(index, 1);
+      savePack();
+      showPack();
+    });
+
+    row.append(check, name, remove);
+    list.appendChild(row);
+  });
+}
+
+function addPackItem() {
+  const input = document.getElementById('packInput');
+  const name = input.value.trim();
+
+  if (!name) {
+    alert('กรุณากรอกรายการก่อนค่ะ');
+    return;
+  }
+
+  packItems.push({ name, done: false });
+  savePack();
+  input.value = '';
+  showPack();
+}
+
+// ===== ระบบคำนวณแลกเงิน =====
+function convertMoney() {
+  const baht = Number(document.getElementById('bahtInput').value);
+  const rate = Number(document.getElementById('rateInput').value);
+  const currency = document.getElementById('currencyName').value;
+  const result = document.getElementById('currencyResult');
+
+  if (!Number.isFinite(baht) || !Number.isFinite(rate) ||
+      baht <= 0 || rate <= 0) {
+    result.textContent = 'กรุณากรอกจำนวนเงินและอัตราแลกเปลี่ยนให้ถูกต้อง';
+    return;
+  }
+
+  const converted = baht * rate;
+  result.textContent =
+    baht.toLocaleString('th-TH') + ' บาท = ' +
+    converted.toLocaleString('th-TH', {
+      maximumFractionDigits: 2
+    }) + ' ' + currency;
+}
+
+// แสดงรายการที่บันทึกไว้
+showPack();
 render();
 </script>
 </body>
