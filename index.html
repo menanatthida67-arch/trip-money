@@ -89,6 +89,31 @@ html, body {
 input, select, textarea, button {
   max-width: 100%;
 }
+  .item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.item-main {
+  flex: 1 1 120px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.item-right {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.item button {
+  flex-shrink: 0;
+}
 </style>
 </head>
 <body>
